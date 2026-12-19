@@ -1,9 +1,18 @@
-<h1>Fraud Detection Dashboard</h1>
+<h2>Fraud Dashboard</h2>
 <div class="cards">
-  <div>Total today: {{stats.totalToday}}</div>
-  <div>Allowed: {{stats.allowed}}</div>
-  <div>Under review: {{stats.review}}</div>
-  <div>Blocked: {{stats.blocked}}</div>
+  <div>Total: {{stats.total}}</div><div>Allowed: {{stats.allowed}}</div>
+  <div>Review: {{stats.review}}</div><div>Blocked: {{stats.blocked}}</div>
+  <div>Open alerts: {{stats.openAlerts}}</div>
 </div>
-<app-transactions></app-transactions>
-<app-alerts></app-alerts>
+<div class="chart">
+  <div>Allowed <span class="bar ok" [style.width.%]="bar(stats.allowed)"></span></div>
+  <div>Review <span class="bar warn" [style.width.%]="bar(stats.review)"></span></div>
+  <div>Blocked <span class="bar bad" [style.width.%]="bar(stats.blocked)"></span></div>
+</div>
+<table>
+  <tr><th>User</th><th>Amount</th><th>Risk</th><th>Decision</th><th>Why</th></tr>
+  <tr *ngFor="let t of transactions">
+    <td>{{t.userEmail}}</td><td>{{t.currency}} {{t.amount}}</td>
+    <td>{{t.riskScore}}</td><td>{{t.decision}}</td><td>{{t.reasons}}</td>
+  </tr>
+</table>

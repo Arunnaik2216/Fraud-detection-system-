@@ -1,16 +1,17 @@
 package com.arun.fraud.controller;
-import com.arun.fraud.model.*;
-import com.arun.fraud.service.FraudRulesEngine;
+import com.arun.fraud.dto.*;
+import com.arun.fraud.model.TransactionRequest;
+import com.arun.fraud.service.TransactionService;
 import org.springframework.web.bind.annotation.*;
-@RestController
-@RequestMapping("/api/transactions")
-@CrossOrigin(origins = "http://localhost:4200")
+import java.util.List;
+@RestController @RequestMapping("/api/transactions") @CrossOrigin(origins="http://localhost:4200")
 public class TransactionController {
-    private final FraudRulesEngine engine = new FraudRulesEngine();
-    @PostMapping("/check")
-    public FraudDecision check(@RequestBody TransactionRequest request) {
-        return engine.evaluate(request);
-    }
-    @GetMapping("/health")
-    public String health() { return "OK"; }
+  private final TransactionService service;
+  public TransactionController(TransactionService service){this.service=service;}
+  /** Check a payment: returns risk score, decision and simple explanation. */
+  @PostMapping("/check") public TransactionResponse check(@RequestBody TransactionRequest r){
+    return service.process(r); }
+  @GetMapping public List<TransactionResponse> recent(){ return service.recent(); }
+  @GetMapping("/stats") public DashboardStats stats(){ return service.stats(); }
+  @GetMapping("/health") public String health(){ return "OK"; }
 }

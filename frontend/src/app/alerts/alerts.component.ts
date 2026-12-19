@@ -1,10 +1,19 @@
-import { Component } from '@angular/core';
-@Component({ selector:'app-alerts', template:`
-  <h2>Fraud alerts</h2>
-  <table><tr><th>User</th><th>Amount</th><th>Risk</th><th>Decision</th></tr>
-  <tr *ngFor="let a of alerts"><td>{{a.user}}</td><td>{{a.amount}}</td>
-  <td>{{a.risk}}</td><td>{{a.decision}}</td></tr></table>` })
-export class AlertsComponent {
-  alerts = [ {user:'u42',amount:150000,risk:100,decision:'BLOCK'},
-             {user:'u17',amount:60000,risk:40,decision:'REVIEW'} ];
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FraudService } from '../services/fraud.service';
+import { AlertResponse } from '../models/transaction.model';
+@Component({ selector:'app-alerts', standalone:true, imports:[CommonModule],
+  template:`<h2>Open Fraud Alerts</h2>
+  <div *ngFor="let a of alerts">
+    <p>#{{a.id}} {{a.userEmail}} - risk {{a.riskScore}} - {{a.explanation}}</p>
+    <button (click)="review(a.id,'APPROVE')">Approve</button>
+    <button (click)="review(a.id,'BLOCK')">Block</button>
+  </div>` })
+export class AlertsComponent implements OnInit {
+  alerts:AlertResponse[]=[];
+  constructor(private fraud:FraudService){}
+  ngOnInit(){ this.load(); }
+  load(){ this.fraud.openAlerts().subscribe(a=>this.alerts=a); }
+  review(id:number,action:'APPROVE'|'BLOCK'){
+    this.fraud.reviewAlert(id,action).subscribe(()=>this.load()); }
 }

@@ -1,57 +1,95 @@
 # Fraud Detection System for Payments
 
-Industrial-level payment fraud detection built by Arun Naik (B.Tech CSE, NIT Kurukshetra 2026).
-Angular frontend + Spring Boot backend. Day 1: rules engine, API skeleton, dashboard UI code.
+Hi, I am Arun Naik, B.Tech CSE from NIT Kurukshetra (2026). I built this project
+to learn how real payment companies stop fraud. When a user makes a payment,
+the system checks it in milliseconds and decides: **ALLOW, REVIEW, or BLOCK**.
 
-## Problem
-Payment companies must decide in milliseconds: allow, review, or block a transaction.
-Fraud signals: unusually high amount, many transactions in a short time (velocity),
-unusual location, new device, risky merchant category.
+Angular frontend + Spring Boot backend + PostgreSQL + Redis.
+
+## What it does
+- Register / login with JWT token, passwords hashed with BCrypt
+- Check a payment: risk score 0-100 from amount, velocity, location, device, merchant
+- Every transaction saved in PostgreSQL with its decision
+- Risky payments create an alert for admin to approve or block
+- Redis counts transactions per hour (velocity check)
+- Simple human explanation: "We blocked this payment because..."
+- Angular dashboard with stats, bar chart, transactions table, alerts page
+
+## Services in this project
+1. **Auth Service** - register, login, JWT, roles USER/ADMIN
+2. **Transaction Service** - take payment, score it, save it
+3. **Fraud Detection Service** - rules engine, risk score, ALLOW/REVIEW/BLOCK
+4. **Alert Service** - admin review of risky payments
+5. **Velocity Service** - Redis counter per user per hour
+6. **Explanation Service** - GenAI-style simple explanation (rule-based today,
+   an LLM can be plugged in later without changing the API)
+
+## DTOs - why?
+DTO means Data Transfer Object. Frontend sends a DTO like `LoginRequest`,
+backend replies with a DTO like `LoginResponse`. We never send the database
+entity directly, so password hash and internal fields never leak.
+DTOs here: RegisterRequest, LoginRequest, LoginResponse, UserResponse,
+TransactionResponse, AlertResponse, AlertReviewRequest, DashboardStats.
+Validation annotations (@Email, @Size, @NotBlank) reject bad input early.
 
 ## Architecture
 ```
-Angular Dashboard (4200)
-  -> REST API Spring Boot (8080)
-       -> FraudRulesEngine (risk score 0-100)
-       -> PostgreSQL (users, transactions, alerts)
-       -> Redis (velocity counters, rate limiting) [roadmap]
-       -> ML / GenAI explanation service [roadmap]
+Angular (4200) -> Spring Boot REST API (8080)
+                    -> AuthService + JwtService
+                    -> TransactionService -> FraudRulesEngine
+                    -> PostgreSQL (users, transactions, alerts)
+                    -> Redis (velocity counters)
+                    -> ExplanationService (simple words)
 ```
 
-## Features roadmap
-- Day 1 (done): rules engine, risk score, ALLOW/REVIEW/BLOCK, unit tests, dashboard UI code, docker-compose
-- Day 2: PostgreSQL persistence with Spring Data JPA, transaction history API
-- Day 3: Angular dashboard wired to live API, charts
-- Day 4: Redis velocity checks, JWT auth, role-based admin review
-- Day 5: ML risk model + GenAI explanation ("why was this blocked?")
-- Day 6: Docker, tests, deployment, system-design write-up
+## Build progress
+- Day 1: rules engine, risk score, ALLOW/REVIEW/BLOCK, dashboard UI, docker-compose
+- Day 2: Auth service, DTOs with validation, BCrypt, JWT, SecurityConfig, Angular login/register
+- Day 3: Transaction entity + repository, PostgreSQL saving, history + stats API
+- Day 4: Fraud service connected end-to-end, Alert service + admin review API
+- Day 5: Angular live dashboard (stats, chart, table), alerts page with approve/block
+- Day 6: Redis velocity service, explanation service, Dockerfiles, full docker-compose, tests
 
 ## College subjects connected
-DBMS (schema, indexing), Computer Networks (REST, latency), Operating Systems
-(concurrency), DSA (rules, scoring), ML (risk model), Cyber Security (fraud, auth),
-Software Engineering (layered architecture, testing).
+DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
+Operating Systems (concurrency, stateless server), DSA (rules, scoring),
+ML (future risk model), Cyber Security (auth, hashing, fraud),
+Software Engineering (layered architecture, DTOs, testing).
 
-## Run instructions
-Backend (needs Java 17+ and Maven):
+## Run it
+Everything with Docker:
 ```
+docker compose up --build
+# Frontend http://localhost:4200 , Backend http://localhost:8080
+```
+Or manually (Java 17+, Maven, Node 18+):
+```
+docker compose up -d postgres redis
 cd backend && mvn spring-boot:run
-# POST http://localhost:8080/api/transactions/check
+cd frontend && npm install && npm start
 ```
-Frontend (needs Node 18+):
+Set `JWT_SECRET` env var in production. The default secret is dev-only.
+
+## API examples
 ```
-cd frontend && npm install && npm start   # http://localhost:4200
+POST /api/auth/register   {email, fullName, password, homeLocation}
+POST /api/auth/login      {email, password}  -> {token, user}
+POST /api/transactions/check   (Bearer token) -> risk score + decision + explanation
+GET  /api/transactions         recent transactions
+GET  /api/transactions/stats   dashboard numbers
+GET  /api/alerts               open alerts
+POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"}
 ```
-Database/cache:
-```
-docker compose up -d   # PostgreSQL 5432, Redis 6379
-```
-Tests:
+
+## Tests
 ```
 cd backend && mvn test
 ```
+Rules engine, JWT and explanation tests included.
 
 ## Interview explanation (2-3 lines)
-"I built a payment fraud detection system with Angular and Spring Boot. Every transaction
-gets a risk score from a rules engine checking amount, velocity, location and device, and
-the system decides ALLOW, REVIEW or BLOCK. The design is layered so I can add Redis velocity
-checks and an ML model without changing the API."
+"I built a payment fraud detection system with Angular and Spring Boot.
+Users login with JWT, every transaction gets a risk score from a rules engine
+checking amount, velocity in Redis, location and device, and the system
+decides ALLOW, REVIEW or BLOCK, saves it in PostgreSQL and raises an alert
+for admin review, with a simple explanation of why."
