@@ -1,0 +1,5 @@
+<h2>Check a transaction</h2>
+<input type="number" [(ngModel)]="amount" />
+<button (click)="check()">Check fraud risk</button>
+<div *ngIf="result">Risk {{result.riskScore}}/100 — {{result.decision}}
+  <ul><li *ngFor="let r of result.reasons">{{r}}</li></ul></div>
