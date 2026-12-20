@@ -29,6 +29,11 @@ public class JwtService {
   public String extractEmail(String token){
     return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject();
   }
+  public String extractRole(String token){
+    Object role = Jwts.parser().verifyWith(key).build()
+        .parseSignedClaims(token).getPayload().get("role");
+    return role == null ? "USER" : role.toString();
+  }
   public boolean isValid(String token){
     try{ extractEmail(token); return true; } catch(JwtException|IllegalArgumentException e){ return false; }
   }

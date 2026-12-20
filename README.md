@@ -8,6 +8,7 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 
 ## What it does
 - Register / login with JWT token, passwords hashed with BCrypt
+- Every protected API checks the Bearer token (JwtAuthenticationFilter)
 - Check a payment: risk score 0-100 from amount, velocity, location, device, merchant
 - Every transaction saved in PostgreSQL with its decision
 - Risky payments create an alert for admin to approve or block

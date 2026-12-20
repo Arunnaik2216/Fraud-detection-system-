@@ -7,6 +7,7 @@ class JwtServiceTest {
   @Test void tokenRoundTrip(){
     String token=jwt.generateToken("arun@example.com","USER");
     assertTrue(jwt.isValid(token));
-    assertEquals("arun@example.com",jwt.extractEmail(token)); }
+    assertEquals("arun@example.com",jwt.extractEmail(token));
+    assertEquals("USER",jwt.extractRole(token)); }
   @Test void badTokenRejected(){ assertFalse(jwt.isValid("not-a-token")); }
 }
