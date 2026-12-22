@@ -11,7 +11,4 @@ public class AuthController {
   @PostMapping("/register") public ResponseEntity<LoginResponse> register(@Valid @RequestBody RegisterRequest r){
     return ResponseEntity.status(HttpStatus.CREATED).body(auth.register(r)); }
   @PostMapping("/login") public LoginResponse login(@Valid @RequestBody LoginRequest r){ return auth.login(r); }
-  @ExceptionHandler(IllegalArgumentException.class)
-  public ResponseEntity<String> bad(IllegalArgumentException e){
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage()); }
 }

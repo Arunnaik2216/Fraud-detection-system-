@@ -14,6 +14,8 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 - Risky payments create an alert for admin to approve or block
 - Redis counts transactions per hour (velocity check)
 - Simple human explanation: "We blocked this payment because..."
+- One clean error shape for every API (`ApiError`), and validation
+  on transaction and alert requests so bad input is rejected early
 - Angular dashboard with stats, bar chart, transactions table, alerts page
 
 ## Services in this project
@@ -50,6 +52,8 @@ Angular (4200) -> Spring Boot REST API (8080)
 - Day 4: Fraud service connected end-to-end, Alert service + admin review API
 - Day 5: Angular live dashboard (stats, chart, table), alerts page with approve/block
 - Day 6: Redis velocity service, explanation service, Dockerfiles, full docker-compose, tests
+- 22 Dec: global error handling (`GlobalExceptionHandler` + `ApiError` DTO),
+  `@Valid` on transaction check and alert review, DSA practice (see `dsa/`)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -86,7 +90,11 @@ POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"}
 ```
 cd backend && mvn test
 ```
-Rules engine, JWT and explanation tests included.
+Rules engine, JWT, explanation and global error handler tests included.
+Honest status: Java/Maven were not available on the machine where the
+22 Dec change was written, so `mvn test` still needs to be run once
+Java 17 and Maven are installed. The DSA tests run with Node:
+`node --test dsa/longestSubstring.test.js` (5 tests, passing).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.
