@@ -13,9 +13,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 /**
  * Stateless security: no server session, every request carries its JWT.
- * Auth and health are open; everything else needs a logged-in user.
+ * Auth and health are open; alerts are ADMIN only, because only an
+ * admin should approve or block a risky payment. Everything else
+ * needs a logged-in user.
  * JwtAuthenticationFilter reads the Bearer token and fills the
- * security context before Spring checks the rules below.
+ * security context (with ROLE_USER or ROLE_ADMIN) before Spring
+ * checks the rules below. hasRole("ADMIN") looks for ROLE_ADMIN.
  */
 @Configuration
 public class SecurityConfig {
@@ -31,6 +34,9 @@ public class SecurityConfig {
       .authorizeHttpRequests(a->a
         .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
         .requestMatchers("/api/auth/**","/api/transactions/health","/health").permitAll()
+        // Order matters: this rule must come before anyRequest().
+        // A normal USER can make payments, but cannot see or review alerts.
+        .requestMatchers("/api/alerts/**").hasRole("ADMIN")
         .anyRequest().authenticated())
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();

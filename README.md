@@ -11,7 +11,9 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 - Every protected API checks the Bearer token (JwtAuthenticationFilter)
 - Check a payment: risk score 0-100 from amount, velocity, location, device, merchant
 - Every transaction saved in PostgreSQL with its decision
-- Risky payments create an alert for admin to approve or block
+- Risky payments create an alert for admin to approve or block.
+  Alert APIs are ADMIN only (`hasRole("ADMIN")` in SecurityConfig):
+  a normal USER gets 403, so nobody can approve their own fraud alert
 - Redis counts transactions per hour (velocity check)
 - Simple human explanation: "We blocked this payment because..."
 - One clean error shape for every API (`ApiError`), and validation
@@ -54,6 +56,8 @@ Angular (4200) -> Spring Boot REST API (8080)
 - Day 6: Redis velocity service, explanation service, Dockerfiles, full docker-compose, tests
 - 22 Dec: global error handling (`GlobalExceptionHandler` + `ApiError` DTO),
   `@Valid` on transaction check and alert review, DSA practice (see `dsa/`)
+- 23 Dec: alert APIs locked to ADMIN role only, DSA Container With Most
+  Water (two pointers, see `dsa/`)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -82,8 +86,8 @@ POST /api/auth/login      {email, password}  -> {token, user}
 POST /api/transactions/check   (Bearer token) -> risk score + decision + explanation
 GET  /api/transactions         recent transactions
 GET  /api/transactions/stats   dashboard numbers
-GET  /api/alerts               open alerts
-POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"}
+GET  /api/alerts               open alerts (ADMIN token only)
+POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"} (ADMIN only)
 ```
 
 ## Tests
@@ -92,9 +96,9 @@ cd backend && mvn test
 ```
 Rules engine, JWT, explanation and global error handler tests included.
 Honest status: Java/Maven were not available on the machine where the
-22 Dec change was written, so `mvn test` still needs to be run once
+22-23 Dec changes were written, so `mvn test` still needs to be run once
 Java 17 and Maven are installed. The DSA tests run with Node:
-`node --test dsa/longestSubstring.test.js` (5 tests, passing).
+`node --test dsa/` (10 tests, passing).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.
