@@ -3,14 +3,16 @@ import com.arun.fraud.dto.*;
 import com.arun.fraud.entity.Alert;
 import com.arun.fraud.repository.AlertRepository;
 import org.springframework.stereotype.Service;
-import java.util.List;
 /** Admin side: see open alerts, approve or block them. */
 @Service
 public class AlertService {
   private final AlertRepository alerts;
   public AlertService(AlertRepository alerts){this.alerts=alerts;}
-  public List<AlertResponse> open(){
-    return alerts.findByStatusOrderByCreatedAtDesc("OPEN").stream().map(AlertService::toResponse).toList(); }
+  // Open alerts, one page at a time, newest first (ADMIN only API).
+  public PagedResponse<AlertResponse> open(int page,int size){
+    return PagedResponse.from(alerts
+      .findByStatusOrderByCreatedAtDesc("OPEN",PagedResponse.pageable(page,size))
+      .map(AlertService::toResponse)); }
   public AlertResponse review(Long id,AlertReviewRequest r){
     Alert a=alerts.findById(id).orElseThrow(()->new IllegalArgumentException("Alert not found"));
     a.setStatus("APPROVE".equalsIgnoreCase(r.action())?"APPROVED":"BLOCKED");

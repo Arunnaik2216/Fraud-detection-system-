@@ -19,6 +19,9 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 - One clean error shape for every API (`ApiError`), and validation
   on transaction and alert requests so bad input is rejected early
 - Angular dashboard with stats, bar chart, transactions table, alerts page
+- Transaction and alert lists are paginated (`?page=0&size=20`,
+  size capped at 50) so one API call never pulls the whole table;
+  the reply is a `PagedResponse` with content, totalPages, hasNext
 
 ## Services in this project
 1. **Auth Service** - register, login, JWT, roles USER/ADMIN
@@ -58,6 +61,9 @@ Angular (4200) -> Spring Boot REST API (8080)
   `@Valid` on transaction check and alert review, DSA practice (see `dsa/`)
 - 23 Dec: alert APIs locked to ADMIN role only, DSA Container With Most
   Water (two pointers, see `dsa/`)
+- 24 Dec: pagination for transactions and alerts (`PagedResponse` DTO,
+  page/size params, size capped at 50, bad values give a clean 400),
+  Angular service unwraps the page, DSA Valid Parentheses (stack)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -84,9 +90,9 @@ Set `JWT_SECRET` env var in production. The default secret is dev-only.
 POST /api/auth/register   {email, fullName, password, homeLocation}
 POST /api/auth/login      {email, password}  -> {token, user}
 POST /api/transactions/check   (Bearer token) -> risk score + decision + explanation
-GET  /api/transactions         recent transactions
+GET  /api/transactions?page=0&size=20   one page of transactions
 GET  /api/transactions/stats   dashboard numbers
-GET  /api/alerts               open alerts (ADMIN token only)
+GET  /api/alerts?page=0&size=20         one page of open alerts (ADMIN only)
 POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"} (ADMIN only)
 ```
 
@@ -94,11 +100,12 @@ POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"} (ADMIN only)
 ```
 cd backend && mvn test
 ```
-Rules engine, JWT, explanation and global error handler tests included.
+Rules engine, JWT, explanation, global error handler and pagination
+tests included.
 Honest status: Java/Maven were not available on the machine where the
-22-23 Dec changes were written, so `mvn test` still needs to be run once
+22-24 Dec changes were written, so `mvn test` still needs to be run once
 Java 17 and Maven are installed. The DSA tests run with Node:
-`node --test dsa/` (10 tests, passing).
+`node --test dsa/*.test.js` (18 tests, passing on 24 Dec).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.

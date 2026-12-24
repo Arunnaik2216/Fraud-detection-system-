@@ -4,7 +4,6 @@ import com.arun.fraud.entity.*;
 import com.arun.fraud.model.*;
 import com.arun.fraud.repository.*;
 import org.springframework.stereotype.Service;
-import java.util.List;
 /**
  * Heart of the system: take a payment, count velocity in Redis,
  * score it with the rules engine, save it in PostgreSQL,
@@ -33,13 +32,16 @@ public class TransactionService {
       alerts.save(new Alert(saved.getId(),r.userId(),d.riskScore(),explanation));
     return toResponse(saved,explanation);
   }
-  public List<TransactionResponse> recent(){
-    return transactions.findTop50ByOrderByCreatedAtDesc().stream()
-      .map(t->toResponse(t,"")).toList(); }
+  // One page at a time, newest first. page starts at 0,
+  // size is capped in PagedResponse so nobody pulls the full table.
+  public PagedResponse<TransactionResponse> recent(int page,int size){
+    return PagedResponse.from(transactions
+      .findAllByOrderByCreatedAtDesc(PagedResponse.pageable(page,size))
+      .map(t->toResponse(t,""))); }
   public DashboardStats stats(){
     return new DashboardStats(transactions.count(),
       transactions.countByDecision("ALLOW"),transactions.countByDecision("REVIEW"),
-      transactions.countByDecision("BLOCK"),alerts.findByStatusOrderByCreatedAtDesc("OPEN").size()); }
+      transactions.countByDecision("BLOCK"),alerts.countByStatus("OPEN")); }
   static TransactionResponse toResponse(Transaction t,String explanation){
     return new TransactionResponse(t.getId(),t.getUserEmail(),t.getAmount(),t.getCurrency(),
       t.getMerchantCategory(),t.getLocation(),t.getRiskScore(),t.getDecision(),
