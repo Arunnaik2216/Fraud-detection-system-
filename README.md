@@ -22,14 +22,18 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 - Transaction and alert lists are paginated (`?page=0&size=20`,
   size capped at 50) so one API call never pulls the whole table;
   the reply is a `PagedResponse` with content, totalPages, hasNext
+- `GET /api/users/me` returns your own profile. The email is read
+  from the JWT, never from the URL, so nobody can change an id in
+  the address to read another user's profile (IDOR protection)
 
 ## Services in this project
 1. **Auth Service** - register, login, JWT, roles USER/ADMIN
 2. **Transaction Service** - take payment, score it, save it
 3. **Fraud Detection Service** - rules engine, risk score, ALLOW/REVIEW/BLOCK
 4. **Alert Service** - admin review of risky payments
-5. **Velocity Service** - Redis counter per user per hour
-6. **Explanation Service** - GenAI-style simple explanation (rule-based today,
+5. **User/Profile Service** - `GET /api/users/me`, identity from the JWT
+6. **Velocity Service** - Redis counter per user per hour
+7. **Explanation Service** - GenAI-style simple explanation (rule-based today,
    an LLM can be plugged in later without changing the API)
 
 ## DTOs - why?
@@ -64,6 +68,9 @@ Angular (4200) -> Spring Boot REST API (8080)
 - 24 Dec: pagination for transactions and alerts (`PagedResponse` DTO,
   page/size params, size capped at 50, bad values give a clean 400),
   Angular service unwraps the page, DSA Valid Parentheses (stack)
+- 25 Dec: User/Profile service, `GET /api/users/me` reads the email
+  from the JWT so a user can only see their own profile (no id in
+  the URL to change), unit test for it, DSA Merge Intervals (sort + scan)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -94,18 +101,19 @@ GET  /api/transactions?page=0&size=20   one page of transactions
 GET  /api/transactions/stats   dashboard numbers
 GET  /api/alerts?page=0&size=20         one page of open alerts (ADMIN only)
 POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"} (ADMIN only)
+GET  /api/users/me             your own profile, from the JWT (Bearer token)
 ```
 
 ## Tests
 ```
 cd backend && mvn test
 ```
-Rules engine, JWT, explanation, global error handler and pagination
-tests included.
+Rules engine, JWT, explanation, global error handler, pagination and
+user profile tests included.
 Honest status: Java/Maven were not available on the machine where the
-22-24 Dec changes were written, so `mvn test` still needs to be run once
+22-25 Dec changes were written, so `mvn test` still needs to be run once
 Java 17 and Maven are installed. The DSA tests run with Node:
-`node --test dsa/*.test.js` (18 tests, passing on 24 Dec).
+`node --test dsa/*.test.js` (26 tests, passing on 25 Dec).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.
