@@ -4,11 +4,7 @@ import com.arun.fraud.entity.*;
 import com.arun.fraud.model.*;
 import com.arun.fraud.repository.*;
 import org.springframework.stereotype.Service;
-/**
- * Heart of the system: take a payment, count velocity in Redis,
- * score it with the rules engine, save it in PostgreSQL,
- * and raise an alert if it looks risky.
- */
+
 @Service
 public class TransactionService {
   private final FraudRulesEngine engine=new FraudRulesEngine();
@@ -16,9 +12,10 @@ public class TransactionService {
   private final AlertRepository alerts;
   private final VelocityService velocity;
   private final ExplanationService explainer;
+  private final NotificationService notifications;
   public TransactionService(TransactionRepository t,AlertRepository a,
-      VelocityService v,ExplanationService e){
-    this.transactions=t;this.alerts=a;this.velocity=v;this.explainer=e;}
+      VelocityService v,ExplanationService e,NotificationService n){
+    this.transactions=t;this.alerts=a;this.velocity=v;this.explainer=e;this.notifications=n;}
   public TransactionResponse process(TransactionRequest r){
     int lastHour=Math.max(r.transactionsLastHour(),velocity.recordAndCount(r.userId()));
     TransactionRequest enriched=new TransactionRequest(r.userId(),r.amount(),r.currency(),
@@ -30,10 +27,12 @@ public class TransactionService {
       String.join("; ",d.reasons())));
     if(!d.decision().equals("ALLOW"))
       alerts.save(new Alert(saved.getId(),r.userId(),d.riskScore(),explanation));
+
+    if(d.decision().equals("BLOCK"))
+      notifications.notifyBlocked(r.userId(),saved.getId(),r.amount(),r.currency(),explanation);
     return toResponse(saved,explanation);
   }
-  // One page at a time, newest first. page starts at 0,
-  // size is capped in PagedResponse so nobody pulls the full table.
+
   public PagedResponse<TransactionResponse> recent(int page,int size){
     return PagedResponse.from(transactions
       .findAllByOrderByCreatedAtDesc(PagedResponse.pageable(page,size))

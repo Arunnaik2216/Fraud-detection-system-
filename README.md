@@ -25,6 +25,11 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 - `GET /api/users/me` returns your own profile. The email is read
   from the JWT, never from the URL, so nobody can change an id in
   the address to read another user's profile (IDOR protection)
+- When a payment is BLOCKED, a notification is saved for that user
+  with the reason in simple words (`GET /api/notifications/me`,
+  `POST /api/notifications/{id}/read`). ALLOW payments send nothing,
+  so normal payments do not spam the user. Today it is an in-app
+  message in the database; real email/SMS can plug in later
 
 ## Services in this project
 1. **Auth Service** - register, login, JWT, roles USER/ADMIN
@@ -33,7 +38,8 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
 4. **Alert Service** - admin review of risky payments
 5. **User/Profile Service** - `GET /api/users/me`, identity from the JWT
 6. **Velocity Service** - Redis counter per user per hour
-7. **Explanation Service** - GenAI-style simple explanation (rule-based today,
+7. **Notification Service** - message to the user when a payment is blocked
+8. **Explanation Service** - GenAI-style simple explanation (rule-based today,
    an LLM can be plugged in later without changing the API)
 
 ## DTOs - why?
@@ -71,6 +77,10 @@ Angular (4200) -> Spring Boot REST API (8080)
 - 25 Dec: User/Profile service, `GET /api/users/me` reads the email
   from the JWT so a user can only see their own profile (no id in
   the URL to change), unit test for it, DSA Merge Intervals (sort + scan)
+- 26 Dec: Notification service - a blocked payment saves one clear
+  in-app message for that user, list + mark-as-read APIs read the
+  email from the JWT and check ownership, unit tests, DSA 3Sum
+  (sort + two pointers)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -102,18 +112,20 @@ GET  /api/transactions/stats   dashboard numbers
 GET  /api/alerts?page=0&size=20         one page of open alerts (ADMIN only)
 POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"} (ADMIN only)
 GET  /api/users/me             your own profile, from the JWT (Bearer token)
+GET  /api/notifications/me     my notifications, newest first
+POST /api/notifications/{id}/read   mark my notification as read
 ```
 
 ## Tests
 ```
 cd backend && mvn test
 ```
-Rules engine, JWT, explanation, global error handler, pagination and
-user profile tests included.
+Rules engine, JWT, explanation, global error handler, pagination,
+user profile and notification tests included.
 Honest status: Java/Maven were not available on the machine where the
-22-25 Dec changes were written, so `mvn test` still needs to be run once
+22-26 Dec changes were written, so `mvn test` still needs to be run once
 Java 17 and Maven are installed. The DSA tests run with Node:
-`node --test dsa/*.test.js` (26 tests, passing on 25 Dec).
+`node --test dsa/*.test.js` (31 tests, passing on 26 Dec).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.
