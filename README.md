@@ -30,6 +30,10 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
   `POST /api/notifications/{id}/read`). ALLOW payments send nothing,
   so normal payments do not spam the user. Today it is an in-app
   message in the database; real email/SMS can plug in later
+- Transaction list can be filtered by decision, for example
+  `GET /api/transactions?decision=BLOCK&page=0&size=20`. No decision
+  means show all. A wrong decision value gives a clean 400 error,
+  so the dashboard never silently shows the wrong rows
 
 ## Services in this project
 1. **Auth Service** - register, login, JWT, roles USER/ADMIN
@@ -81,6 +85,10 @@ Angular (4200) -> Spring Boot REST API (8080)
   in-app message for that user, list + mark-as-read APIs read the
   email from the JWT and check ownership, unit tests, DSA 3Sum
   (sort + two pointers)
+- 31 Dec: filter transactions by decision (ALLOW, REVIEW or BLOCK)
+  with pagination still working, Angular service can pass the
+  decision, unit test for the filter value, DSA Group Anagrams
+  (sorted letters as a hash map key)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -108,6 +116,7 @@ POST /api/auth/register   {email, fullName, password, homeLocation}
 POST /api/auth/login      {email, password}  -> {token, user}
 POST /api/transactions/check   (Bearer token) -> risk score + decision + explanation
 GET  /api/transactions?page=0&size=20   one page of transactions
+GET  /api/transactions?decision=BLOCK&page=0&size=20   only blocked ones
 GET  /api/transactions/stats   dashboard numbers
 GET  /api/alerts?page=0&size=20         one page of open alerts (ADMIN only)
 POST /api/alerts/{id}/review   {action: "APPROVE" | "BLOCK"} (ADMIN only)
@@ -121,11 +130,11 @@ POST /api/notifications/{id}/read   mark my notification as read
 cd backend && mvn test
 ```
 Rules engine, JWT, explanation, global error handler, pagination,
-user profile and notification tests included.
+user profile, notification and decision filter tests included.
 Honest status: Java/Maven were not available on the machine where the
-22-26 Dec changes were written, so `mvn test` still needs to be run once
+22-31 Dec changes were written, so `mvn test` still needs to be run once
 Java 17 and Maven are installed. The DSA tests run with Node:
-`node --test dsa/*.test.js` (31 tests, passing on 26 Dec).
+`node --test dsa/*.test.js` (36 tests, passing on 31 Dec).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.
