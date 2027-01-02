@@ -41,9 +41,9 @@ export class FraudService {
       `${this.api}/transactions/stats`, this.headers());
   }
 
-  openAlerts(page = 0, size = 20): Observable<AlertResponse[]> {
+  openAlerts(page = 0, size = 20, status = 'OPEN'): Observable<AlertResponse[]> {
     return this.http.get<PagedResponse<AlertResponse>>(
-      `${this.api}/alerts?page=${page}&size=${size}`, this.headers())
+      `${this.api}/alerts?page=${page}&size=${size}&status=${status}`, this.headers())
       .pipe(map(response => response.content));
   }
 

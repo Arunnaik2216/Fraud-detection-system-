@@ -34,6 +34,10 @@ Angular frontend + Spring Boot backend + PostgreSQL + Redis.
   `GET /api/transactions?decision=BLOCK&page=0&size=20`. No decision
   means show all. A wrong decision value gives a clean 400 error,
   so the dashboard never silently shows the wrong rows
+- Alert list can be filtered by status, for example
+  `GET /api/alerts?status=APPROVED&page=0&size=20` (ADMIN only).
+  No status means OPEN alerts, so admin first sees work still
+  waiting. A wrong status value gives a clean 400 error
 
 ## Services in this project
 1. **Auth Service** - register, login, JWT, roles USER/ADMIN
@@ -89,6 +93,10 @@ Angular (4200) -> Spring Boot REST API (8080)
   with pagination still working, Angular service can pass the
   decision, unit test for the filter value, DSA Group Anagrams
   (sorted letters as a hash map key)
+- 1 Jan: filter alerts by status (OPEN, APPROVED or BLOCKED),
+  no status still means OPEN, Angular service can pass the status,
+  unit test for the filter value, DSA Top K Frequent Elements
+  (count with a hash map, then sort by count)
 
 ## College subjects connected
 DBMS (tables, JPA, indexing), Computer Networks (REST, JWT, latency),
@@ -130,11 +138,11 @@ POST /api/notifications/{id}/read   mark my notification as read
 cd backend && mvn test
 ```
 Rules engine, JWT, explanation, global error handler, pagination,
-user profile, notification and decision filter tests included.
+user profile, notification, decision filter and alert status filter tests included.
 Honest status: Java/Maven were not available on the machine where the
-22-31 Dec changes were written, so `mvn test` still needs to be run once
+22 Dec-1 Jan changes were written, so `mvn test` still needs to be run once
 Java 17 and Maven are installed. The DSA tests run with Node:
-`node --test dsa/*.test.js` (36 tests, passing on 31 Dec).
+`node --test dsa/*.test.js` (41 tests, passing on 1 Jan).
 
 ## Interview explanation (2-3 lines)
 "I built a payment fraud detection system with Angular and Spring Boot.
